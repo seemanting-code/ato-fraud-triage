@@ -1,0 +1,10 @@
+case,expected,v1_action,v1_exact_mark,v1_fraud_mark,v2_action,v2_exact_mark,v2_fraud_mark
+ring_1,block_and_escalate,step_up_verification,wrong,correct,monitor,wrong,correct
+ring_2,block_and_escalate,step_up_verification,wrong,correct,ignore,wrong,wrong
+shared_ip_1,ignore,step_up_verification,wrong,wrong,ignore,correct,correct
+lone_1,step_up_verification,step_up_verification,correct,correct,step_up_verification,correct,correct
+lone_2,step_up_verification,step_up_verification,correct,correct,monitor,wrong,correct
+lone_3,step_up_verification,step_up_verification,correct,correct,step_up_verification,correct,correct
+lone_4,step_up_verification,step_up_verification,correct,correct,monitor,wrong,correct
+lone_5,step_up_verification,step_up_verification,correct,correct,step_up_verification,correct,correct
+TOTAL,,,5/8,7/8,,4/8,7/8

@@ -1,0 +1,14 @@
+{
+  "summary": "Multiple devices with shared access to multiple accounts, no failed logins or MFA bypass.",
+  "key_signals": [
+    "Multiple devices accessing multiple accounts",
+    "No failed logins or MFA bypass"
+  ],
+  "likely_pattern": "Shared access to accounts from a common location",
+  "confidence": "medium",
+  "recommended_action": "ignore",
+  "missing_evidence": [
+    "Device locations",
+    "User behavior patterns"
+  ]
+}

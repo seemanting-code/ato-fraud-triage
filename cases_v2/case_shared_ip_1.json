@@ -1,0 +1,16 @@
+{
+  "summary": "IP address 153.133.107.157 had 15 accounts with 45 logins, 0 failed logins, and 15 distinct devices across 1 country (SG) with various user agents.",
+  "key_signals": [
+    "15 accounts with 45 logins",
+    "0 failed logins",
+    "15 distinct devices"
+  ],
+  "likely_pattern": "benign shared access like an office",
+  "confidence": "medium",
+  "recommended_action": "ignore",
+  "missing_evidence": [
+    "device types",
+    "login times",
+    "user behavior"
+  ]
+}

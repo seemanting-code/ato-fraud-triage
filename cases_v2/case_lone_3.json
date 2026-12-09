@@ -1,0 +1,14 @@
+{
+  "summary": "A user with account U2177 had a login attempt from IP 210.128.123.147, which was bypassed by MFA, and there were 4 other login attempts from different countries and devices.",
+  "key_signals": [
+    "MFA bypassed",
+    "Multiple login attempts from different countries and devices"
+  ],
+  "likely_pattern": "Potential coordinated group or compromised account",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "Failed login attempts from the same IP",
+    "Device information for the login attempt"
+  ]
+}

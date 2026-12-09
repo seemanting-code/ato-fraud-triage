@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U0654 attempted to log in from a device in the Philippines, bypassing MFA, and has a history of 6 other logins from Singapore with the same user agent and device type.",
+  "key_signals": [
+    "MFA bypassed",
+    "Multiple logins from different countries",
+    "Same user agent and device type"
+  ],
+  "likely_pattern": "Potential account takeover or unauthorized access",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the device dev_054774",
+    "Details about the user's account activity"
+  ]
+}

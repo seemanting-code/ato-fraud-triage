@@ -1,0 +1,60 @@
+{
+  "entities": [
+    {
+      "entity_type": "device",
+      "entity": "dev_667122",
+      "accounts": 184,
+      "logins": 361,
+      "failures": 318,
+      "mfa_flags": 43
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_986690",
+      "accounts": 179,
+      "logins": 329,
+      "failures": 297,
+      "mfa_flags": 32
+    },
+    {
+      "entity_type": "ip",
+      "entity": "70.171.117.195",
+      "accounts": 148,
+      "logins": 246,
+      "failures": 213,
+      "mfa_flags": 33
+    },
+    {
+      "entity_type": "ip",
+      "entity": "52.165.194.30",
+      "accounts": 142,
+      "logins": 212,
+      "failures": 190,
+      "mfa_flags": 22
+    },
+    {
+      "entity_type": "ip",
+      "entity": "26.250.49.183",
+      "accounts": 138,
+      "logins": 232,
+      "failures": 212,
+      "mfa_flags": 20
+    }
+  ],
+  "summary": {
+    "accounts": 200,
+    "logins": 690,
+    "failed_logins": 615,
+    "successful_logins": 75,
+    "sms_bypassed": 75,
+    "password_reset": 0,
+    "countries": [
+      "RU"
+    ],
+    "user_agents": [
+      "Chrome/Win"
+    ],
+    "first_timestamp": "2026-11-06 01:00:00",
+    "last_timestamp": "2026-11-13 04:43:30"
+  }
+}

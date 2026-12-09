@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U2177 attempted to log in from a device in Hong Kong, bypassing MFA using SMS. This user has also logged in from Malaysia, using a different device and user agent.",
+  "key_signals": [
+    "MFA bypassed using SMS",
+    "Login from Hong Kong",
+    "Multiple logins from different countries"
+  ],
+  "likely_pattern": "Potential account takeover or unauthorized access",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the device dev_078055",
+    "Details about the user's account activity before this login"
+  ]
+}

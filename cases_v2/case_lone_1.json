@@ -1,0 +1,14 @@
+{
+  "summary": "A user with account U0455 had a login attempt from IP 185.57.186.174 with MFA bypassed, and there are 3 other logins from different countries and devices.",
+  "key_signals": [
+    "MFA bypassed",
+    "Multiple logins from different countries and devices"
+  ],
+  "likely_pattern": "Potential coordinated access or account compromise",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "Failed login attempts",
+    "Device and user agent information for the suspicious login"
+  ]
+}

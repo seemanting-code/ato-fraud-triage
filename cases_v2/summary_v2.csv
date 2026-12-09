@@ -1,0 +1,9 @@
+case_id,likely_pattern,confidence,recommended_action
+lone_1,Potential coordinated access or account compromise,medium,step_up_verification
+lone_2,Potential account compromise or shared access,medium,monitor
+lone_3,Potential coordinated group or compromised account,medium,step_up_verification
+lone_4,Potential coordinated group or shared access,medium,monitor
+lone_5,Potential MFA bypass,medium,step_up_verification
+ring_1,Coordinated group attempting to access accounts,medium,monitor
+ring_2,Shared access to accounts from a common location,medium,ignore
+shared_ip_1,benign shared access like an office,medium,ignore

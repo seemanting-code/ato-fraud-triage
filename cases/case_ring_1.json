@@ -1,0 +1,15 @@
+{
+  "summary": "Multiple devices and IPs have been used to attempt logins to 200 accounts, with a high failure rate and a significant number of MFA flags.",
+  "key_signals": [
+    "High failure rate (615 failed logins out of 690 total logins)",
+    "Multiple devices and IPs used for login attempts",
+    "Significant number of MFA flags (43 for dev_667122, 32 for dev_986690, etc.)"
+  ],
+  "likely_pattern": "Brute force or automated login attempts",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the accounts being targeted (e.g. are they all from the same company?)",
+    "Details about the user agents and countries involved (e.g. are they all from the same region?)"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "summary": "Multiple devices and IPs have been used to log in to 200 accounts, with a high number of failed logins and MFA bypasses.",
+  "key_signals": [
+    "Multiple devices and IPs used for logins",
+    "High number of failed logins",
+    "MFA bypassed for 75 accounts"
+  ],
+  "likely_pattern": "Coordinated group attempting to access accounts",
+  "confidence": "medium",
+  "recommended_action": "monitor",
+  "missing_evidence": [
+    "Device and IP ownership information",
+    "User behavior patterns",
+    "Additional context about the accounts being accessed"
+  ]
+}

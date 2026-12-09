@@ -1,0 +1,86 @@
+{
+  "entities": [
+    {
+      "entity_type": "device",
+      "entity": "dev_408638",
+      "accounts": 9,
+      "logins": 18,
+      "failures": 0,
+      "mfa_flags": 18
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_142696",
+      "accounts": 6,
+      "logins": 12,
+      "failures": 0,
+      "mfa_flags": 12
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_376850",
+      "accounts": 6,
+      "logins": 12,
+      "failures": 0,
+      "mfa_flags": 12
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_631550",
+      "accounts": 5,
+      "logins": 10,
+      "failures": 0,
+      "mfa_flags": 10
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_243866",
+      "accounts": 4,
+      "logins": 8,
+      "failures": 0,
+      "mfa_flags": 8
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_271572",
+      "accounts": 4,
+      "logins": 8,
+      "failures": 0,
+      "mfa_flags": 8
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_507410",
+      "accounts": 3,
+      "logins": 6,
+      "failures": 0,
+      "mfa_flags": 6
+    },
+    {
+      "entity_type": "device",
+      "entity": "dev_512256",
+      "accounts": 3,
+      "logins": 6,
+      "failures": 0,
+      "mfa_flags": 6
+    }
+  ],
+  "summary": {
+    "accounts": 40,
+    "logins": 80,
+    "failed_logins": 0,
+    "successful_logins": 80,
+    "sms_bypassed": 40,
+    "password_reset": 40,
+    "countries": [
+      "ID",
+      "PH",
+      "VN"
+    ],
+    "user_agents": [
+      "Safari/iOS"
+    ],
+    "first_timestamp": "2026-11-11 14:09:00",
+    "last_timestamp": "2026-11-29 22:30:00"
+  }
+}

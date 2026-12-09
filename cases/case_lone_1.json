@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U0455 attempted to log in from a Vietnamese IP address, bypassing MFA, and has a history of 3 other logins from different countries and devices.",
+  "key_signals": [
+    "MFA bypassed",
+    "Login from Vietnam",
+    "Multiple logins from different countries and devices"
+  ],
+  "likely_pattern": "Potential account takeover or unauthorized access",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the device dev_325165",
+    "Details about the user's account activity before the login attempt"
+  ]
+}

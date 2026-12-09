@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U1988 attempted to log in from IP address 139.134.73.15, which is located in Indonesia, and bypassed MFA using SMS. This user has also logged in from Russia and Singapore, and has used multiple devices and user agents.",
+  "key_signals": [
+    "MFA bypassed using SMS",
+    "Multiple logins from different countries",
+    "Multiple devices and user agents used"
+  ],
+  "likely_pattern": "Potential account takeover or unauthorized access",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the user's account activity",
+    "Details about the device dev_236431"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "summary": "Multiple devices with high login activity from various countries, with a high number of successful logins and password resets.",
+  "key_signals": [
+    "High login activity on multiple devices",
+    "Successful logins and password resets on multiple devices",
+    "Devices with high MFA flags"
+  ],
+  "likely_pattern": "Potential account takeover or password reset abuse",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "Device IP addresses or locations",
+    "User behavior patterns or anomalies",
+    "Additional context on the devices' usage"
+  ]
+}

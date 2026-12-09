@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U0410 attempted to log in from a device in Singapore, but was able to bypass MFA using SMS. This user has also logged in from Vietnam, using a Chrome/Android device.",
+  "key_signals": [
+    "MFA bypassed via SMS",
+    "Login from Singapore",
+    "Login from Vietnam"
+  ],
+  "likely_pattern": "Potential account compromise or unauthorized access",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the device dev_645233",
+    "Details about the user's account activity before the login attempt"
+  ]
+}

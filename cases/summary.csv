@@ -1,0 +1,9 @@
+case_id,likely_pattern,confidence,recommended_action
+lone_1,Potential account takeover or unauthorized access,medium,step_up_verification
+lone_2,Potential account compromise or unauthorized access,medium,step_up_verification
+lone_3,Potential account takeover or unauthorized access,medium,step_up_verification
+lone_4,Potential account takeover or unauthorized access,medium,step_up_verification
+lone_5,Potential account takeover or unauthorized access,medium,step_up_verification
+ring_1,Brute force or automated login attempts,medium,step_up_verification
+ring_2,Potential account takeover or password reset abuse,medium,step_up_verification
+shared_ip_1,Potential account takeover or brute-force attack,medium,step_up_verification

@@ -1,0 +1,15 @@
+{
+  "summary": "IP address 153.133.107.157 has 15 accounts with 45 logins, 0 failed logins, and 15 distinct devices across 1 country (SG) with various user agents.",
+  "key_signals": [
+    "High number of logins (45)",
+    "Multiple user agents (Chrome/Android, Chrome/Win, Safari/Mac, Safari/iOS)",
+    "15 distinct devices"
+  ],
+  "likely_pattern": "Potential account takeover or brute-force attack",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "More information about the accounts (e.g., account types, access levels)",
+    "Details about the user agents (e.g., device information, browser versions)"
+  ]
+}

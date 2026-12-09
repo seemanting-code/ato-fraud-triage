@@ -1,0 +1,15 @@
+{
+  "summary": "A user with account U1988 had a login attempt from IP 139.134.73.15, which was bypassed by SMS MFA. This user also has 7 other login attempts from different countries and devices.",
+  "key_signals": [
+    "mfa_result: sms_bypassed",
+    "other_logins: 7",
+    "other_logins: countries: RU, SG"
+  ],
+  "likely_pattern": "Potential MFA bypass",
+  "confidence": "medium",
+  "recommended_action": "step_up_verification",
+  "missing_evidence": [
+    "failed login attempts from the same IP",
+    "more information about the user's account and login history"
+  ]
+}

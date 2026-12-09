@@ -1,0 +1,14 @@
+{
+  "summary": "A user with account U0654 had a login attempt from IP 187.140.54.186, which was successful despite MFA being bypassed. This user also has 6 other login attempts from different countries, but all from the same device.",
+  "key_signals": [
+    "MFA bypassed",
+    "Multiple login attempts from different countries"
+  ],
+  "likely_pattern": "Potential coordinated group or shared access",
+  "confidence": "medium",
+  "recommended_action": "monitor",
+  "missing_evidence": [
+    "Device information for other login attempts",
+    "User behavior patterns"
+  ]
+}

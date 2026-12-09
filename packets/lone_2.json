@@ -1,0 +1,22 @@
+{
+  "login": {
+    "login_id": "L10488",
+    "account_id": "U0410",
+    "timestamp": "2026-11-04 23:00:00",
+    "ip_address": "177.231.233.85",
+    "device_id": "dev_645233",
+    "country": "SG",
+    "user_agent": "Firefox/Win",
+    "mfa_result": "sms_bypassed"
+  },
+  "other_logins": {
+    "count": 2,
+    "countries": [
+      "VN"
+    ],
+    "user_agents": [
+      "Chrome/Android"
+    ],
+    "devices": 1
+  }
+}
