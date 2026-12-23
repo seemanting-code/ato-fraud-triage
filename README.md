@@ -13,16 +13,55 @@
 - 10,494 login events across 2,400 accounts.
 - Includes two rings: 200 loud-ring accounts and 40 quiet-ring accounts.
 - Includes an office-network decoy IP and 25 lone takeover cases.
+- The source CSV is committed at `data/synthetic_ato_logins_10k.csv`, so cloning the repository gets the data; no separate dataset download or generation step is needed.
 
-## 3. How it works
+## 3. Windows PowerShell quick start
 
-Run these steps from the project folder:
+Run these commands from the cloned project folder. This setup was verified with Python 3.13.17.
 
-1. `python load_data.py` — load the login CSV into `ato.duckdb`.
-2. `python build_tables.py` — run `shared.sql`, then `flagged.sql` and `rings.sql`.
-3. `python make_packets.py` — create eight evidence packets in `packets/`.
-4. `python triage.py` — ask the local Ollama model to write case notes.
-5. `python evaluate.py` — compare the recommendations with expected actions.
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Install Ollama if it is not already installed:
+
+```powershell
+winget install --id Ollama.Ollama -e
+```
+
+After installation, open a new PowerShell window and launch Ollama from the Windows Start menu.
+
+If Ollama is not already running, start its local service in a separate PowerShell window and leave that window open:
+
+```powershell
+ollama serve
+```
+
+Back in the project PowerShell window, download the exact model used by `triage.py` (about 4.9 GB) and run the workflow in order:
+
+```powershell
+ollama pull llama3.1:8b
+.\.venv\Scripts\python.exe load_data.py
+.\.venv\Scripts\python.exe build_tables.py
+.\.venv\Scripts\python.exe make_packets.py
+.\.venv\Scripts\python.exe triage.py
+.\.venv\Scripts\python.exe evaluate.py
+```
+
+`load_data.py` creates the ignored local database `ato.duckdb`. `build_tables.py` uses `shared.sql`, `flagged.sql`, and `rings.sql`. `make_packets.py` writes eight packets: `ring_1`, `ring_2`, `lone_1` through `lone_5`, and `shared_ip_1`. `triage.py` writes one JSON note per packet and `cases_v2/summary_v2.csv`; `evaluate.py` compares those notes with the tracked v1 baseline at `cases/summary.csv` and saves `evaluation_results.csv`.
+
+A successful run loads 10,494 rows for 2,400 accounts, writes eight packets, and ends triage with `Completed 8 case(s).` Evaluation prints a table and V1/V2 totals out of eight, then `Saved results to evaluation_results.csv`. Model recommendations and scores can vary; successful completion and the generated files are the expected checks.
+
+The required CSV, SQL files, and v1 evaluation summary are included in a fresh clone. No ignored database or `answer_key` files are required. Ollama and its model are external prerequisites and are not included in the repository.
+
+## 4. How it works
+
+- `load_data.py` — load the login CSV into `ato.duckdb`.
+- `build_tables.py` — run `shared.sql`, then `flagged.sql` and `rings.sql`.
+- `make_packets.py` — create eight evidence packets in `packets/`.
+- `triage.py` — ask the local Ollama model to write case notes.
+- `evaluate.py` — compare the recommendations with expected actions.
 
 - `triage.py` now writes v2 notes to `cases_v2/`; v1 results remain in `cases/` and were made with the earlier prompt, which is no longer in the script.
 
@@ -35,7 +74,7 @@ Key files:
 - `triage.py` creates model-assisted notes for human review.
 - `evaluate.py` compares v1 and v2 results.
 
-## 4. Results
+## 5. Results
 
 - **V1:** exact action 5/8; fraud vs. not-fraud 7/8. It raised a false alarm on the office IP.
 - **V2:** exact action 4/8; fraud vs. not-fraud 7/8. It ignored the quiet ring, a worse miss.
@@ -43,7 +82,7 @@ Key files:
 - Expected actions are my own judgment of what a good analyst would do, not an official standard.
 - In v1, the model misquoted evidence for `lone_1`.
 
-## 5. Limits and lessons
+## 6. Limits and lessons
 
 - The data is synthetic, and the evaluation covers only eight cases.
 - A small local model can be sensitive to a single prompt rule.
