@@ -16,18 +16,6 @@ def timestamp_text(value):
     return value.isoformat(sep=" ") if value is not None else None
 
 
-def ordered_values(database, column, table, where_clause="", parameters=None):
-    # Read distinct text values in alphabetical order for consistent JSON packets.
-    if parameters is None:
-        parameters = []
-    sql = (
-        f"SELECT DISTINCT {column} FROM {table} "
-        f"{where_clause} "
-        f"ORDER BY {column}"
-    )
-    return [row[0] for row in database.execute(sql, parameters).fetchall()]
-
-
 PACKETS_FOLDER.mkdir(exist_ok=True)
 
 # Remove only old JSON packet files so this run leaves exactly the eight packets.
