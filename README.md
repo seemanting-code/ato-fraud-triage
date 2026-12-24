@@ -85,6 +85,7 @@ Key files:
 ## 6. Limits and lessons
 
 - The data is synthetic, and the evaluation covers only eight cases.
+- Ring detection is designed for demo-scale data. Common IPs or devices can produce many matches in the device-or-IP join before deduplication. The demo's device and IP keys are complete, but on other inputs, missing keys can cause NOT IN filters to drop otherwise eligible alerts. Before using this at production scale, define how to handle missing keys, check the query plan on representative data, and test limits on widely shared identifiers.
 - A small local model can be sensitive to a single prompt rule.
 - The same score can hide different kinds of errors.
 - Human review is essential, especially for high-risk cases.
