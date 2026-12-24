@@ -55,6 +55,24 @@ A successful run loads 10,494 rows for 2,400 accounts, writes eight packets, and
 
 The required CSV, SQL files, and v1 evaluation summary are included in a fresh clone. No ignored database or `answer_key` files are required. Ollama and its model are external prerequisites and are not included in the repository.
 
+### macOS / Linux quick start
+
+Same workflow, POSIX commands. Install Ollama from [ollama.com/download](https://ollama.com/download) (or `brew install ollama` on macOS), then from the cloned project folder:
+
+```bash
+python3.13 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+ollama serve          # in a separate terminal, leave it running
+ollama pull llama3.1:8b
+./.venv/bin/python load_data.py
+./.venv/bin/python build_tables.py
+./.venv/bin/python make_packets.py
+./.venv/bin/python triage.py
+./.venv/bin/python evaluate.py
+```
+
+Expected output is the same as the Windows run above: 10,494 rows loaded, eight packets written, triage ending with `Completed 8 case(s).`
+
 ## 4. How it works
 
 - `load_data.py` — load the login CSV into `ato.duckdb`.
