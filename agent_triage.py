@@ -40,6 +40,10 @@ def validate_note(response_text):
         if not isinstance(note[field], list) or not all(
                 isinstance(item, str) for item in note[field]):
             raise ValueError(f"{field} must be a list of strings")
+    if not isinstance(note["confidence"], str):
+        raise ValueError("confidence must be a string")
+    if not isinstance(note["recommended_action"], str):
+        raise ValueError("recommended_action must be a string")
     if note["confidence"] not in {"low", "medium", "high"}:
         raise ValueError("confidence must be low, medium, or high")
     if note["recommended_action"] not in {"ignore", "monitor",
