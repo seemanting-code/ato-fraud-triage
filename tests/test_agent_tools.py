@@ -28,9 +28,6 @@ class TestTools(unittest.TestCase):
         self.assertEqual(trajectory[0]["tool"], "ip_prevalence")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestHardening(unittest.TestCase):
     def test_code_fence_stripped(self):
@@ -55,3 +52,7 @@ class TestHardening(unittest.TestCase):
         for entity in result["entities"]:
             self.assertNotIn("ring_type", entity)
             self.assertIn("fail_rate", entity)
+
+
+if __name__ == "__main__":
+    unittest.main()

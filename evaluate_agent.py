@@ -1,5 +1,6 @@
 # Compare v1, v2 and the agentic run with the same expected actions
 # and scoring as evaluate.py. Existing result files are read, not changed.
+import argparse
 import csv
 from pathlib import Path
 
@@ -16,10 +17,15 @@ def score(actions):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--folder", default="cases_agent",
+                        help="folder with summary_agent.csv (default cases_agent)")
+    args = parser.parse_args()
+    folder = PROJECT_FOLDER / args.folder
     versions = {
         "v1": read_actions(PROJECT_FOLDER / "cases" / "summary.csv"),
         "v2": read_actions(PROJECT_FOLDER / "cases_v2" / "summary_v2.csv"),
-        "agent": read_actions(PROJECT_FOLDER / "cases_agent" / "summary_agent.csv"),
+        "agent": read_actions(folder / "summary_agent.csv"),
     }
     print("case | expected | v1 | v2 | agent")
     for case_id, expected in EXPECTED_ACTIONS.items():
@@ -28,11 +34,13 @@ def main():
     for name, actions in versions.items():
         exact, fraud = score(actions)
         print(f"{name}: exact {exact}/8; fraud/not-fraud {fraud}/8")
-    with (PROJECT_FOLDER / "cases_agent" / "summary_agent.csv").open(
+    with (folder / "summary_agent.csv").open(
             encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     calls = [int(r["tool_calls"]) for r in rows]
     print(f"agent tool calls per case: {calls} (max 5)")
+    failed = [r["case_id"] for r in rows if r.get("status") not in (None, "", "ok")]
+    print(f"agent cases not ok: {failed if failed else 'none'}")
     errors = [int(r.get("tool_errors") or 0) for r in rows]
     print(f"agent tool errors per case: {errors} (total {sum(errors)})")
     # Same shape as evaluation_results.csv, with agent columns added.
