@@ -108,3 +108,34 @@ Key files:
 - The same score can hide different kinds of errors.
 - Human review is essential, especially for high-risk cases.
 - This project is a learning and triage exercise, not a production-ready system.
+
+## 7. Agentic version (v3, local — results pending real-model run)
+
+- `tools.py` — four read-only DuckDB tools (`account_logins`,
+  `device_summary`, `ip_prevalence`, `ring_members`); parameterised queries,
+  capped results, opened read-only. Tools never read any answer key.
+- `agent_triage.py` — the model (`llama3.1:8b` via Ollama tool calling)
+  receives only the alert, not a pre-built packet. It chooses which tools
+  to call and in what order, at most 5 calls, then writes the same JSON
+  case note fields as `triage.py`. It recommends only; a human decides.
+- Every case saves a trajectory log (`cases_agent/trajectory_<case>.json`):
+  each tool call, its input, its result, and time taken.
+- `evaluate_agent.py` scores the agent run with the same expected actions
+  and method as `evaluate.py`, beside v1 and v2.
+- The agent prompt was frozen before the scored run. Any change will be
+  recorded here with its reason; scored cases will not be re-run after a
+  prompt change without labelling the new version.
+- Known limitations: eight synthetic cases; a small local model's tool
+  calling can be malformed or repetitive (logged, not hidden); comparison
+  with v1/v2 is on the same cases the earlier prompts were tuned against,
+  so it is not a clean test.
+
+Run it (after `load_data.py` and `build_tables.py`):
+
+```powershell
+.\\.venv\\Scripts\\python.exe agent_triage.py
+.\\.venv\\Scripts\\python.exe evaluate_agent.py
+```
+
+Results table to be filled from the real-model run only — no mock numbers
+are reported as findings.
