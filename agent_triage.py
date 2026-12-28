@@ -15,13 +15,31 @@ REQUIRED_FIELDS = {"summary", "key_signals", "likely_pattern", "confidence",
 
 
 def validate_note(response_text):
-    """Same note fields and allowed values as triage.py."""
+    """Same checks as validate_note in triage.py, plus code-fence stripping."""
+    text = response_text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.lower().startswith("json"):
+            text = text[4:]
+        text = text.strip()
     try:
-        note = json.loads(response_text)
+        note = json.loads(text)
     except json.JSONDecodeError as error:
         raise ValueError(f"response is not valid JSON: {error}") from error
-    if not isinstance(note, dict) or set(note) != REQUIRED_FIELDS:
-        raise ValueError("note must be an object with exactly the required fields")
+    if not isinstance(note, dict):
+        raise ValueError("the JSON response must be an object")
+    actual = set(note)
+    if actual != REQUIRED_FIELDS:
+        raise ValueError(
+            f"incorrect fields; missing={sorted(REQUIRED_FIELDS - actual)}, "
+            f"unexpected={sorted(actual - REQUIRED_FIELDS)}")
+    for field in ("summary", "likely_pattern"):
+        if not isinstance(note[field], str):
+            raise ValueError(f"{field} must be a string")
+    for field in ("key_signals", "missing_evidence"):
+        if not isinstance(note[field], list) or not all(
+                isinstance(item, str) for item in note[field]):
+            raise ValueError(f"{field} must be a list of strings")
     if note["confidence"] not in {"low", "medium", "high"}:
         raise ValueError("confidence must be low, medium, or high")
     if note["recommended_action"] not in {"ignore", "monitor",
@@ -62,7 +80,7 @@ def load_alerts():
         for ring_type, case_id in (("loud", "ring_1"), ("quiet", "ring_2")):
             entity_type, entity = db.execute(
                 """SELECT entity_type, entity FROM flagged_entities
-                   WHERE ring_type = ? ORDER BY accounts DESC LIMIT 1""",
+                   WHERE ring_type = ? ORDER BY accounts DESC, entity_type, entity LIMIT 1""",
                 [ring_type]).fetchone()
             alerts[case_id] = (f"Alert: {entity_type} {entity} is shared by "
                                "many accounts and flagged for review.")
@@ -78,48 +96,91 @@ def load_alerts():
                AND NOT EXISTS (SELECT 1 FROM flagged_entities
                                WHERE flagged_entities.entity_type = 'ip'
                                  AND flagged_entities.entity = shared_entities.entity)
-               LIMIT 1""").fetchone()[0]
+               ORDER BY accounts DESC, entity LIMIT 1""").fetchone()[0]
         alerts["shared_ip_1"] = (f"Alert: IP {entity} is shared by multiple "
                                  "accounts and flagged for review.")
     return alerts
 
 
+def _final_note(messages, chat, trajectory):
+    """One no-tools call for the note; retry once on invalid JSON."""
+    messages = messages + [{"role": "user", "content":
+                            "Tool budget used. Return the JSON case note now."}]
+    for attempt in range(2):
+        message = chat(messages, [])
+        try:
+            return validate_note(message.get("content", ""))
+        except ValueError as error:
+            if attempt == 1:
+                raise
+            messages = messages + [
+                {"role": "assistant", "content": message.get("content", "")},
+                {"role": "user", "content":
+                 f"Your previous response failed validation: {error}. "
+                 "Return corrected JSON only, with exactly the required "
+                 "fields and allowed values."}]
+
+
 def run_case(case_id, alert, chat):
-    """chat(messages, tools) -> message dict with content/tool_calls."""
+    """chat(messages, tools) -> message dict with content/tool_calls.
+    Returns (note, trajectory, seconds); raises with trajectory attached
+    via CaseFailure so the caller can still log it."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": alert}]
     trajectory = []
     started = time.perf_counter()
-    for _ in range(MAX_TOOL_CALLS + 1):
-        message = chat(messages, TOOL_SCHEMAS)
-        calls = message.get("tool_calls") or []
-        if not calls:
-            note = validate_note(message["content"])
-            return note, trajectory, time.perf_counter() - started
-        if len(trajectory) + len(calls) > MAX_TOOL_CALLS:
-            calls = calls[: MAX_TOOL_CALLS - len(trajectory)]
-        messages.append({"role": "assistant", "content": message.get("content", ""),
-                         "tool_calls": calls})
-        for call in calls:
-            name = call["function"]["name"]
-            arguments = call["function"].get("arguments") or {}
-            if isinstance(arguments, str):
+    try:
+        while True:
+            if len(trajectory) >= MAX_TOOL_CALLS:
+                note = _final_note(messages, chat, trajectory)
+                return note, trajectory, time.perf_counter() - started
+            message = chat(messages, TOOL_SCHEMAS)
+            calls = message.get("tool_calls") or []
+            if not calls:
                 try:
-                    arguments = json.loads(arguments)
-                except json.JSONDecodeError:
-                    arguments = {}
-            try:
-                result = TOOLS[name](**arguments)
-            except Exception as error:  # logged, not hidden
-                result = {"error": f"{type(error).__name__}: {error}"}
-            trajectory.append({"tool": name, "input": arguments,
-                               "result": result})
-            messages.append({"role": "tool", "name": name,
-                             "content": json.dumps(result, default=str)})
-        if len(trajectory) >= MAX_TOOL_CALLS:
-            messages.append({"role": "user", "content":
-                             "Tool budget used. Return the JSON case note now."})
-    raise ValueError(f"{case_id}: no valid note within tool budget")
+                    note = validate_note(message.get("content", ""))
+                    return note, trajectory, time.perf_counter() - started
+                except ValueError as error:
+                    messages = messages + [
+                        {"role": "assistant",
+                         "content": message.get("content", "")},
+                        {"role": "user", "content":
+                         f"Your previous response failed validation: {error}. "
+                         "Return corrected JSON only, with exactly the "
+                         "required fields and allowed values."}]
+                    note = _final_note(messages, chat, trajectory)
+                    return note, trajectory, time.perf_counter() - started
+            calls = calls[: MAX_TOOL_CALLS - len(trajectory)]
+            messages.append({"role": "assistant",
+                             "content": message.get("content", ""),
+                             "tool_calls": calls})
+            for call in calls:
+                name = call["function"]["name"]
+                arguments = call["function"].get("arguments") or {}
+                if isinstance(arguments, str):
+                    try:
+                        arguments = json.loads(arguments)
+                    except json.JSONDecodeError:
+                        arguments = {}
+                try:
+                    result = TOOLS[name](**arguments)
+                except Exception as error:  # logged, not hidden
+                    result = {"error": f"{type(error).__name__}: {error}"}
+                trajectory.append({"tool": name, "input": arguments,
+                                   "result": result})
+                messages.append({"role": "tool", "tool_name": name,
+                                 "content": json.dumps(result, default=str)})
+    except Exception as error:
+        raise CaseFailure(str(error), trajectory,
+                          time.perf_counter() - started) from error
+
+
+class CaseFailure(Exception):
+    def __init__(self, reason, trajectory, seconds):
+        super().__init__(reason)
+        self.reason = reason
+        self.trajectory = trajectory
+        self.seconds = seconds
 
 
 def ollama_chat(messages, tools):
@@ -159,39 +220,70 @@ def mock_chat_factory():
     return chat
 
 
+SUMMARY_FIELDS = ["case_id", "likely_pattern", "confidence",
+                  "recommended_action", "tool_calls", "tool_errors",
+                  "seconds", "status"]
+
+
+def _write_summary(folder, rows):
+    with (folder / "summary_agent.csv").open("w", newline="",
+                                             encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=SUMMARY_FIELDS)
+        writer.writeheader(); writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mock", action="store_true",
                         help="pipeline check with a deterministic fake model")
     parser.add_argument("--limit", type=int, default=8)
     args = parser.parse_args()
+    if not (PROJECT_FOLDER / "ato.duckdb").exists():
+        raise SystemExit("ato.duckdb is missing. Run load_data.py and "
+                         "build_tables.py first.")
+    out_folder = PROJECT_FOLDER / ("cases_agent_mock" if args.mock
+                                   else "cases_agent")
     alerts = load_alerts()
-    OUT_FOLDER.mkdir(exist_ok=True)
+    print("Alerts for this run:")
+    for case_id in sorted(alerts):
+        print(f"  {case_id}: {alerts[case_id]}")
+    out_folder.mkdir(exist_ok=True)
     rows = []
-    for index, (case_id, alert) in enumerate(sorted(alerts.items())[:args.limit], 1):
-        print(f"{index}/{min(args.limit, len(alerts))} {case_id} ...", flush=True)
+    selected = sorted(alerts.items())[:args.limit]
+    for index, (case_id, alert) in enumerate(selected, 1):
+        print(f"{index}/{len(selected)} {case_id} ...", flush=True)
         chat = mock_chat_factory() if args.mock else ollama_chat
-        note, trajectory, seconds = run_case(case_id, alert, chat)
-        (OUT_FOLDER / f"case_{case_id}.json").write_text(
-            json.dumps(note, indent=2), encoding="utf-8")
-        (OUT_FOLDER / f"trajectory_{case_id}.json").write_text(
+        note, status = None, "ok"
+        try:
+            note, trajectory, seconds = run_case(case_id, alert, chat)
+        except CaseFailure as failure:
+            trajectory, seconds = failure.trajectory, failure.seconds
+            status = f"failed: {failure.reason}"
+        tool_errors = sum(1 for step in trajectory
+                          if isinstance(step["result"], dict)
+                          and "error" in step["result"])
+        (out_folder / f"trajectory_{case_id}.json").write_text(
             json.dumps({"case_id": case_id, "alert": alert,
                         "model": "mock" if args.mock else MODEL_NAME,
-                        "tool_calls": trajectory,
+                        "status": status, "tool_calls": trajectory,
+                        "tool_errors": tool_errors,
                         "seconds": round(seconds, 2)}, indent=2, default=str),
             encoding="utf-8")
-        rows.append({"case_id": case_id, "likely_pattern": note["likely_pattern"],
-                     "confidence": note["confidence"],
-                     "recommended_action": note["recommended_action"],
-                     "tool_calls": len(trajectory),
-                     "seconds": round(seconds, 2)})
-        print(f"  {len(trajectory)} tool call(s), {seconds:.1f}s, "
-              f"action={note['recommended_action']}")
-    with (OUT_FOLDER / "summary_agent.csv").open("w", newline="",
-                                                 encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader(); writer.writerows(rows)
-    print(f"Completed {len(rows)} case(s).")
+        if note is not None:
+            (out_folder / f"case_{case_id}.json").write_text(
+                json.dumps(note, indent=2), encoding="utf-8")
+        rows.append({
+            "case_id": case_id,
+            "likely_pattern": note["likely_pattern"] if note else "",
+            "confidence": note["confidence"] if note else "",
+            "recommended_action": note["recommended_action"] if note else "",
+            "tool_calls": len(trajectory), "tool_errors": tool_errors,
+            "seconds": round(seconds, 2), "status": status})
+        _write_summary(out_folder, rows)
+        print(f"  {len(trajectory)} tool call(s), {tool_errors} tool "
+              f"error(s), {seconds:.1f}s, {status}")
+    print(f"Completed {len(rows)} case(s); "
+          f"{sum(1 for r in rows if r['status'] != 'ok')} failed.")
 
 
 if __name__ == "__main__":

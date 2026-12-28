@@ -33,6 +33,36 @@ def main():
         rows = list(csv.DictReader(f))
     calls = [int(r["tool_calls"]) for r in rows]
     print(f"agent tool calls per case: {calls} (max 5)")
+    errors = [int(r.get("tool_errors") or 0) for r in rows]
+    print(f"agent tool errors per case: {errors} (total {sum(errors)})")
+    # Same shape as evaluation_results.csv, with agent columns added.
+    fields = ["case", "expected", "v1_action", "v1_exact_mark",
+              "v1_fraud_mark", "v2_action", "v2_exact_mark",
+              "v2_fraud_mark", "agent_action", "agent_exact_mark",
+              "agent_fraud_mark"]
+    def mark(ok): return "correct" if ok else "wrong"
+    out_rows = []
+    for case_id, expected in EXPECTED_ACTIONS.items():
+        row = {"case": case_id, "expected": expected}
+        for name in ("v1", "v2", "agent"):
+            action = versions[name][case_id]
+            row[f"{name}_action"] = action
+            row[f"{name}_exact_mark"] = mark(action == expected)
+            row[f"{name}_fraud_mark"] = mark(
+                (action != "ignore") == (expected != "ignore"))
+        out_rows.append(row)
+    totals = {"case": "TOTAL", "expected": ""}
+    for name in ("v1", "v2", "agent"):
+        exact, fraud = score(versions[name])
+        totals[f"{name}_action"] = ""
+        totals[f"{name}_exact_mark"] = f"{exact}/8"
+        totals[f"{name}_fraud_mark"] = f"{fraud}/8"
+    out_rows.append(totals)
+    with (PROJECT_FOLDER / "evaluation_agent.csv").open(
+            "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader(); writer.writerows(out_rows)
+    print("Saved results to evaluation_agent.csv")
     for case_id in ("shared_ip_1", "ring_2"):
         print(f"check {case_id}: expected {EXPECTED_ACTIONS[case_id]}, "
               f"agent {versions['agent'][case_id]}")

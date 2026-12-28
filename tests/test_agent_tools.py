@@ -30,3 +30,28 @@ class TestTools(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHardening(unittest.TestCase):
+    def test_code_fence_stripped(self):
+        import json as _json
+        note = {"summary": "s", "key_signals": [], "likely_pattern": "p",
+                "confidence": "low", "recommended_action": "ignore",
+                "missing_evidence": []}
+        parsed = agent_triage.validate_note(
+            "```json\n" + _json.dumps(note) + "\n```")
+        self.assertEqual(parsed["recommended_action"], "ignore")
+
+    def test_validate_rejects_wrong_types(self):
+        import json as _json
+        note = {"summary": 1, "key_signals": "x", "likely_pattern": "p",
+                "confidence": "low", "recommended_action": "ignore",
+                "missing_evidence": []}
+        with self.assertRaises(ValueError):
+            agent_triage.validate_note(_json.dumps(note))
+
+    def test_flagged_entities_has_no_label_columns(self):
+        result = tools.flagged_entities()
+        for entity in result["entities"]:
+            self.assertNotIn("ring_type", entity)
+            self.assertIn("fail_rate", entity)

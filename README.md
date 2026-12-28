@@ -111,9 +111,13 @@ Key files:
 
 ## 7. Agentic version (v3, local — results pending real-model run)
 
-- `tools.py` — four read-only DuckDB tools (`account_logins`,
-  `device_summary`, `ip_prevalence`, `ring_members`); parameterised queries,
-  capped results, opened read-only. Tools never read any answer key.
+- `tools.py` — five read-only DuckDB tools (`account_logins`,
+  `device_summary`, `ip_prevalence`, `ring_members`, `flagged_entities`);
+  parameterised queries, capped results, opened read-only. Tools never read
+  any answer key. `flagged_entities` returns no label columns, so the model
+  can see the full set of related entities behind a ring alert (the v1/v2
+  ring_2 case spanned 8 devices and 40 accounts; the alert names only one
+  device) without being told the classification.
 - `agent_triage.py` — the model (`llama3.1:8b` via Ollama tool calling)
   receives only the alert, not a pre-built packet. It chooses which tools
   to call and in what order, at most 5 calls, then writes the same JSON
@@ -136,6 +140,15 @@ Run it (after `load_data.py` and `build_tables.py`):
 .\\.venv\\Scripts\\python.exe agent_triage.py
 .\\.venv\\Scripts\\python.exe evaluate_agent.py
 ```
+
+Hardened before any scored run: per-case failure handling (trajectory and
+summary are written even when a case fails, with the reason), code-fence
+stripping and one validation retry, a final no-tools call when the 5-call
+budget is used, tool-error counts in the summary and evaluation,
+deterministic alert ordering with the 8 alerts printed at run start,
+fail-fast when `ato.duckdb` is missing, and `--mock` writing to
+`cases_agent_mock/` so pipeline checks can never be mistaken for results.
+`cases_agent/` is gitignored until the real run is approved.
 
 Results table to be filled from the real-model run only — no mock numbers
 are reported as findings.
