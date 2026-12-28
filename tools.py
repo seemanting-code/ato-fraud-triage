@@ -40,11 +40,18 @@ def account_logins(account_id: str) -> dict:
         countries = [r[0] for r in db.execute(
             "SELECT DISTINCT country FROM logins WHERE account_id = ? ORDER BY country",
             [account_id]).fetchall()]
+        device_ids = [r[0] for r in db.execute(
+            "SELECT DISTINCT device_id FROM logins WHERE account_id = ? "
+            "ORDER BY device_id LIMIT ?", [account_id, MAX_ROWS]).fetchall()]
+        user_agents = [r[0] for r in db.execute(
+            "SELECT DISTINCT user_agent FROM logins WHERE account_id = ? "
+            "ORDER BY user_agent LIMIT ?", [account_id, MAX_ROWS]).fetchall()]
     keys = ["logins", "failures", "distinct_ips", "distinct_devices",
             "distinct_countries", "sms_bypassed", "password_reset",
             "first_seen", "last_seen"]
     return {"account_id": account_id, **dict(zip(keys, summary)),
-            "countries": countries}
+            "countries": countries, "device_ids": device_ids,
+            "user_agents": user_agents}
 
 
 def device_summary(device_id: str) -> dict:
@@ -113,11 +120,31 @@ def ring_members(entity_type: str, entity: str) -> dict:
             "members": members}
 
 
+def flagged_entities(min_accounts: int = 3) -> dict:
+    """Shared devices/IPs flagged for review. No label columns are returned,
+    so the model sees evidence, not the case classification."""
+    with _connect() as db:
+        total = db.execute(
+            "SELECT COUNT(*) FROM flagged_entities WHERE accounts >= ?",
+            [min_accounts]).fetchone()[0]
+        entities = _rows(db.execute(
+            """
+            SELECT entity_type, entity, accounts, logins, failures, mfa_flags,
+                   ROUND(failures * 1.0 / logins, 2) AS fail_rate
+            FROM flagged_entities WHERE accounts >= ?
+            ORDER BY accounts DESC, entity_type, entity LIMIT ?
+            """,
+            [min_accounts, MAX_ROWS]))
+    return {"min_accounts": min_accounts, "total_entities": total,
+            "entities_shown": len(entities), "entities": entities}
+
+
 TOOLS = {
     "account_logins": account_logins,
     "device_summary": device_summary,
     "ip_prevalence": ip_prevalence,
     "ring_members": ring_members,
+    "flagged_entities": flagged_entities,
 }
 
 TOOL_SCHEMAS = [
@@ -143,4 +170,10 @@ TOOL_SCHEMAS = [
             "entity_type": {"type": "string", "enum": ["device", "ip"]},
             "entity": {"type": "string"}},
             "required": ["entity_type", "entity"]}}},
+    {"type": "function", "function": {
+        "name": "flagged_entities",
+        "description": "List shared devices/IPs flagged for review with accounts, logins, failures, MFA flags and fail rate. Use to see the full set of related entities behind an alert.",
+        "parameters": {"type": "object", "properties": {
+            "min_accounts": {"type": "integer", "default": 3}},
+            "required": []}}},
 ]

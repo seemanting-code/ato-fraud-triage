@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 ato.duckdb
 answer_key/
+cases_agent/
+cases_agent_mock/
