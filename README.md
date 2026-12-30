@@ -1,5 +1,9 @@
 # Account Takeover Triage
 
+**Question:** Can shared-device/IP signals plus a local AI model draft case notes an investigator can trust?
+**Result:** V1 got exact action 5/8 and fraud vs. not-fraud 7/8, with a false alarm on the office IP; V2 dropped to exact action 4/8 and ignored the quiet ring — a worse miss, reported as-is.
+**Limit:** Synthetic data, eight cases, and V2 was tuned after seeing the V1 miss, so this is not a clean test.
+
 ## 1. What this is
 
 - An LLM-assisted account takeover triage workflow.
